@@ -31,7 +31,8 @@
     "LICENSE",
     "locale/*.json",
     "icon.svg",
-    "docs"
+    "docs",
+    "assets"
   ],
   "dsh": {
     "bundle": {
