@@ -1,8 +1,20 @@
 {
   "name": "@local/job-progress",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Progress bar for background tasks in the session header",
+  "description": "Progress bar for background tasks in the DSH session header, plus a bar per task row in the shipped job panel",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "background-jobs",
+    "progress"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blueziii/dsh-job-progress.git"
+  },
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -10,7 +22,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "locale/*.json", "icon.svg"],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "LICENSE", "locale/*.json", "icon.svg"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
