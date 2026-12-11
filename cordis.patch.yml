@@ -1,0 +1,3 @@
+- insert:
+    - id: job-progress
+      name: '@local/job-progress'

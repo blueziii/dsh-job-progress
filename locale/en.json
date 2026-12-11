@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Background task progress bar",
+    "description": "Adds a separate control to the right of the shipped background-task button in the session header: one aggregate bar (the average of every running task's figure, with a ×N count when more than one runs) that opens a per-task list on click, one line per task with its own bar and percentage. A task's figure comes from a progress marker in its own output (such as 3/10 or 45%), then from the job's progress line, and animates as indeterminate when it has neither. Once every task ends, a status card holds for ten seconds: a green check for a clean finish, a red cross for a failure, a grey square for a cancellation. The fill glides, a shimmer sweeps while work is live, figures pop on change, and the per-task list staggers in. The shipped task button and its panel stay untouched — this plugin never takes them over. The plugin also adds a short system-prompt section asking agents to emit those progress markers; turn the plugin off to remove both the control and that prompt section."
+  }
+}
