@@ -1,6 +1,6 @@
 {
   "name": "@local/job-progress",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Progress bar for background tasks in the DSH session header, plus a bar per task row in the shipped job panel",
   "license": "MIT",
@@ -22,9 +22,21 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "LICENSE", "locale/*.json", "icon.svg"],
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "DEVELOPMENT.md",
+    "LICENSE",
+    "locale/*.json",
+    "icon.svg",
+    "docs"
+  ],
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
