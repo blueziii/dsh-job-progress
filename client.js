@@ -33,6 +33,8 @@ window.__ModuleLoader__.load({
     const NS = 'jobProgress';
     /** Shared empty roster, so a job-less session keeps one array identity. */
     const NO_JOBS = Object.freeze([]);
+    /** Shared empty report map, for a session whose agent reported nothing yet. */
+    const NO_REPORTS = Object.freeze({});
     /** How much output tail to scan for a progress marker. */
     const TAIL_CHARS = 4096;
     /** A marker ratio above this is treated as noise (dates, version strings). */
@@ -425,9 +427,17 @@ window.__ModuleLoader__.load({
      *   and observation controls, and the namespace translator.
      * @returns the indicator, or nothing while no task is known.
      */
-    function JobProgressBar({ sessionId, useJobs, watchRows, observe, t }) {
+    function JobProgressBar({ sessionId, useJobs, watchRows, observe, useProjection, t }) {
       const rows = useJobs(state => state.rows[sessionId]) ?? NO_JOBS;
       const observed = useJobs(state => state.observed);
+
+      // Figures an agent reported with the `job_progress` tool, folded on the
+      // Host into the `jobProgress` projection and pushed here as one value. The
+      // seat is part of the session standard kit, so its presence does not change
+      // between renders; the guard only keeps a composition without it working.
+      const reports = useProjection === undefined
+        ? NO_REPORTS
+        : (useProjection('jobProgress') ?? NO_REPORTS);
 
       const actions = useRef(null);
       actions.current = { watchRows, observe };
@@ -470,11 +480,20 @@ window.__ModuleLoader__.load({
         [rows],
       );
 
-      /** One job's figure: its own output first, then its published progress line. */
+      /**
+       * One job's figure, in priority order: its own output, then its published
+       * progress line, then a figure an agent reported with the `job_progress`
+       * tool. A reported figure is the fallback on purpose — a task that prints
+       * its own markers keeps the finer-grained value, and a report cannot pin a
+       * task to a stale number.
+       */
       const figureOf = (job) => {
         const view = observed[String(job.id)];
         const text = view === undefined ? '' : view.text;
-        return lastMarker(text) ?? lastMarker(job.progress);
+        const parsed = lastMarker(text) ?? lastMarker(job.progress);
+        if (parsed !== null) return parsed;
+        const reported = reports[String(job.id)];
+        return reported === undefined ? null : reported.percent;
       };
 
       const figures = running.map(figureOf).filter(value => value !== null);

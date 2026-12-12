@@ -33,6 +33,17 @@ Client 半边通过 `window.__ModuleLoader__.load()` 注册，`require('react')`
 3. 拒绝明显不合理的值：`total ≤ 0`、`total > 1000`、`done > total`、匹配后面紧跟 `/` 的（挡 `2024/12/11`）。
 4. 没有标记时退回任务的 `progress` 进度行（workflow 阶段标题等）；仍然没有 → 不确定动画 +「运行中」，不给数字。
 
+## 工具与投影（agent 主动上报）
+
+除了读输出标记，插件还提供一个工具让 agent 直接报数，用于**命令本身无法输出进度**的情况。
+
+- **工具 `job_progress`**：参数 `percent` 或 `done`+`total`，可选 `jobId`（省略则取本会话最近开始的那条运行中任务）、`note`。工具只做两件事：解析目标任务、把数值夹到 0–100 并返回。
+- **`presentationMeta`**：工具把 `{ kind: 'job-progress', jobId, percent }` 作为展示元数据返回，它会被持久化在 `tool/result` 事件上。
+- **投影 `jobProgress`**：Host 侧注册的 session projection 单元，fold 里只认带这个 `kind` 的 `tool/result`，其余事件返回同一 state 引用（注册表因此跳过后续工作）。`wire` 把 `{ [jobId]: { percent } }` 推给前端，`summary: false`（不出现在会话列表摘要里）。
+- **为什么走投影而不是 Host 内存**：会话日志是唯一事实来源。值从已提交的 `tool/result` 折叠出来，重开、分叉、回放都能重建，不需要额外通道，也没有轮询。
+- **Client 读取**：`useProjection('jobProgress')`（session standard kit 的座位，session 作用域的插槽组件都能拿到）。优先级：输出标记 > `progress` 行 > 工具上报——工具是兜底，不会把一个还在自己打印标记的任务钉在旧数字上。
+
+工具定义会随每个请求进入提示词（约 100 tokens，位于可缓存前缀），调用本身还会多一轮交互；所以提示词里写明「只在任务是无法插桩的命令时才用」。
 ## 聚合与预计剩余时间
 
 - 页头那条是**所有运行中任务进度的算术平均**；行内小条各自独立。
